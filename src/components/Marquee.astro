@@ -1,0 +1,12 @@
+---
+import { marqueeItems } from '../data/tech';
+const doubled = [...marqueeItems, ...marqueeItems];
+---
+
+<div class="marquee-wrapper">
+  <div class="marquee-track">
+    {doubled.map((item, i) => (
+      <span class={`marquee-item ${i % 5 === 0 ? 'accent' : ''}`}>{item}</span>
+    ))}
+  </div>
+</div>

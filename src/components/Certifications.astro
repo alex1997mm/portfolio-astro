@@ -1,0 +1,193 @@
+---
+import { certifications, certGroups } from '../data/certifications';
+const groups = certGroups.map((g) => ({
+  ...g,
+  certs: certifications.filter((c) => c.issuer === g.name),
+}));
+---
+
+<section id="certificaciones" class="certs-section reveal">
+  <div class="container">
+    <div class="head">
+      <div class="section-label">Certificaciones</div>
+      <h2>
+        Formación que<br />
+        <span class="accent">respalda el trabajo.</span>
+      </h2>
+      <p>
+        {certifications.length} licencias y certificaciones activas. Desde
+        redes Cisco hasta IA avanzada con Anthropic.
+      </p>
+    </div>
+
+    <div class="cert-stats">
+      <div class="cert-stat">
+        <div class="num">12</div>
+        <div class="lbl">Certs Anthropic</div>
+        <div class="sub">mar. 2026</div>
+      </div>
+      <div class="cert-stat">
+        <div class="num">3</div>
+        <div class="lbl">Certs Cisco CCNA</div>
+        <div class="sub">2022–2023</div>
+      </div>
+      <div class="cert-stat">
+        <div class="num">1</div>
+        <div class="lbl">TP-Link TPNA</div>
+        <div class="sub">oct. 2023</div>
+      </div>
+    </div>
+
+    {groups.map((g) => (
+      <div class="cert-group">
+        <div class="cert-group-head">
+          <div class="cert-dot" style={`background:${g.color}`}></div>
+          <span class="cert-group-name" style={`color:${g.color}`}>{g.name}</span>
+          <span class="cert-group-count">— {g.certs.length} certificaciones</span>
+        </div>
+        <div class="cert-grid">
+          {g.certs.map((c) => (
+            <div class="cert-card card-hover">
+              <div class="cert-strip" style={`background:${g.color}`}></div>
+              <div class="cert-title">{c.title}</div>
+              <div class="cert-date">{c.date}</div>
+              <div class="cert-tags">
+                {c.tags.map((t) => <span class="tag">{t}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .certs-section {
+    padding: 100px 24px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .head {
+    margin-bottom: 56px;
+  }
+  .head h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    max-width: 640px;
+    margin-top: 16px;
+  }
+  .head h2 .accent {
+    color: var(--accent);
+  }
+  .head p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 16px;
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  .cert-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 56px;
+    background: var(--bg2);
+  }
+  .cert-stat {
+    padding: 32px 28px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .cert-stat:last-child {
+    border-right: none;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .lbl {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-family: var(--font-mono);
+  }
+  .sub {
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .cert-group {
+    margin-bottom: 40px;
+  }
+  .cert-group-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .cert-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .cert-group-name {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .cert-group-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .cert-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cert-strip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+  .cert-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .cert-date {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .cert-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+</style>

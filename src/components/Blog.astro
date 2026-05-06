@@ -1,0 +1,101 @@
+---
+import { blogPosts } from '../data/blog';
+---
+
+<section id="blog" class="blog-section reveal">
+  <div class="container">
+    <div class="head">
+      <div>
+        <div class="section-label">Del blog</div>
+        <h2>Próximamente.</h2>
+      </div>
+      <a href="#" class="see-all">Ver todos →</a>
+    </div>
+
+    <div class="blog-grid">
+      {blogPosts.map((p, i) => (
+        <a
+          href={p.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card-hover blog-card"
+          style={`transition-delay:${i * 80}ms`}
+        >
+          <div class="blog-tags">
+            {p.tags.map((t) => <span class="tag accent">{t}</span>)}
+          </div>
+          <h3>{p.title}</h3>
+          <div class="blog-meta">
+            <span>{p.date}</span>
+            <span>·</span>
+            <span>{p.read} lectura</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .blog-section {
+    padding: 100px 24px;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .head h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 16px;
+  }
+  .see-all {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+  }
+  .blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .blog-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    display: block;
+    text-decoration: none;
+  }
+  .blog-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .blog-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 16px;
+  }
+  .blog-meta {
+    display: flex;
+    gap: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Alex Morales — Portfolio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23090908'/><text x='16' y='22' font-family='monospace' font-size='14' font-weight='700' text-anchor='middle' fill='%23f59e0b'>AM</text></svg>"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #090908;
+    --bg2: #111110;
+    --bg3: #1a1917;
+    --border: rgba(255,255,255,0.08);
+    --text: #e8e4de;
+    --muted: #7a756d;
+    --accent: oklch(0.76 0.16 52);
+    --accent2: oklch(0.76 0.16 175);
+    --font-sans: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+  :root.light {
+    --bg: #f5f3ef;
+    --bg2: #eceae4;
+    --bg3: #e2dfd8;
+    --border: rgba(0,0,0,0.10);
+    --text: #1a1917;
+    --muted: #6b6760;
+  }
+  :root.light .card-hover:hover { border-color: rgba(0,0,0,0.2) !important; }
+  :root.light .filter-btn:hover { border-color: rgba(0,0,0,0.3); color: var(--text); }
+  :root.light .tag { background: rgba(0,0,0,0.06); }
+  :root.light body::before { opacity: 0.15; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow-x: hidden; transition: background 0.3s, color 0.3s; }
+  #root { min-height: 100vh; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Marquee */
+  .marquee-wrapper { overflow: hidden; white-space: nowrap; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .marquee-track { display: inline-flex; animation: marquee 40s linear infinite; }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* Cursor blink */
+  .cursor { display: inline-block; width: 10px; height: 1.1em; background: var(--accent); vertical-align: text-bottom; animation: blink 1s step-end infinite; margin-left: 2px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.2)} }
+
+  /* Hover lift */
+  .card-hover { transition: transform 0.2s ease, border-color 0.2s ease; }
+  .card-hover:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.16) !important; }
+
+  /* Section fade in */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  /* Tag pill */
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 3px; background: rgba(255,255,255,0.06); color: var(--muted); letter-spacing: 0.03em; }
+  .tag.accent { background: rgba(255,165,0,0.12); color: var(--accent); }
+
+  /* Section label */
+  .section-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .section-label::before { content: ''; display: inline-block; width: 24px; height: 1px; background: var(--muted); }
+
+  /* Filter buttons */
+  .filter-btn { font-family: var(--font-mono); font-size: 12px; padding: 6px 14px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all 0.15s ease; letter-spacing: 0.05em; }
+  .filter-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  /* Timeline dot */
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bg3); border: 2px solid var(--border); flex-shrink: 0; margin-top: 5px; transition: border-color 0.2s; }
+  .tl-item:hover .tl-dot { border-color: var(--accent); }
+
+  /* Tweaks panel */
+  #tweaks-panel { position: fixed; bottom: 24px; right: 24px; width: 260px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; z-index: 9999; display: none; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+  #tweaks-panel.open { display: block; }
+  #tweaks-panel label { font-size: 11px; color: var(--muted); font-family: var(--font-mono); display: block; margin-bottom: 4px; margin-top: 12px; }
+  #tweaks-panel label:first-of-type { margin-top: 0; }
+  .tweak-select, .tweak-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 5px; padding: 6px 8px; font-size: 12px; font-family: var(--font-mono); }
+  .tweak-row { display: flex; align-items: center; justify-content: space-between; }
+  .tweak-toggle { width: 36px; height: 20px; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; position: relative; transition: background 0.2s; }
+  .tweak-toggle.on { background: var(--accent); border-color: var(--accent); }
+  .tweak-toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+  .tweak-toggle.on::after { transform: translateX(16px); }
+
+  /* Contact form */
+  .form-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 12px 16px; font-size: 14px; font-family: var(--font-sans); outline: none; transition: border-color 0.2s; resize: none; }
+  .form-input:focus { border-color: rgba(255,255,255,0.3); }
+  .form-input::placeholder { color: var(--muted); }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr !important; }
+    .hero-right { display: flex !important; flex-direction: column !important; align-items: center !important; margin-top: 32px !important; gap: 0 !important; }
+    .hero-photo { width: 140px !important; height: 175px !important; }
+    .hero-terminal-wrap { display: none !important; }
+    .nav-links { display: none !important; }
+    .nav-mobile-cta { display: flex !important; }
+    .stat-badges { flex-wrap: wrap !important; gap: 20px !important; }
+    .stat-badges > div { border-right: none !important; padding-left: 0 !important; }
+  }
+  @media (max-width: 640px) {
+    .hero-ctas a { flex: 1; text-align: center; }
+    .contact-grid { grid-template-columns: 1fr !important; }
+    .cert-stats { grid-template-columns: 1fr 1fr !important; }
+  }
+
+  /* Noise texture overlay */
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9998; opacity: 0.4; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "accentColor": "amber",
+  "showTypingEffect": true,
+  "compactProjects": false
+}/*EDITMODE-END*/;
+
+// --- Data ---
+const PROJECTS = [
+  { id: 1, title: "Agente IA autónomo para despliegue en Kubernetes", date: "feb. 2026 — actualidad", company: "Onna Digital", desc: "Diseño e implementación de un agente IA on-premise ejecutándose como servicio en Ubuntu Server. Capaz de generar, desplegar y orquestar infraestructuras completas en Kubernetes mediante integración con Helm, Docker y workflows automatizados.", bullets: ["Ejecución autónoma como systemd service","Integración con LLM (DeepSeek API)","Generación y despliegue automático de recursos en Kubernetes","Monitorización de CPU, RAM y red","Automatización de tareas administrativas"], tags: ["Kubernetes","Helm","Docker","CI/CD","n8n","Linux Server","DevOps"], category: "IA", url: "#", accent: "#f59e0b" },
+  { id: 2, title: "Automatización completa de CI/CD multi-cliente en Kubernetes", date: "ago. 2025 — sept. 2025", company: "", desc: "Diseño e implementación de pipeline CI/CD en GitLab con runners dedicados. Despliegue automático en Kubernetes mediante Helm desde pipelines, gestión de entornos multi-cliente con configuración dinámica.", bullets: ["Construcción y publicación de imágenes Docker en GitLab Registry","Despliegue automático en Kubernetes mediante Helm","Gestión de Ingress, HTTPS y LoadBalancer","Integración con Object Storage (OVH) para almacenamiento persistente"], tags: ["Kubernetes","Helm","GitLab CI/CD","Docker","Nginx"], category: "DevOps", url: "#", accent: "#6366f1" },
+  { id: 3, title: "Migración de Dolibarr a Kubernetes", date: "nov. 2025 — ene. 2026", company: "", desc: "Containerización de aplicación legacy (Dolibarr). Diseño y desarrollo de Helm charts personalizados. Gestión de despliegues multi-entorno (desarrollo, pruebas y producción).", bullets: ["Configuración de Ingress para exposición segura","Implementación de monitorización con Prometheus","Optimización de recursos y mejora de disponibilidad"], tags: ["Kubernetes","Helm","Prometheus","GitLab CI/CD","Nginx"], category: "DevOps", url: "#", accent: "#10b981" },
+  { id: 4, title: "Sistema automatizado de backups multi-entorno", date: "nov. 2025 — dic. 2025", company: "", desc: "Diseño e implementación de un sistema automatizado de copias de seguridad para entornos Kubernetes multi-cliente.", bullets: ["Backups programados de bases de datos por cliente","Almacenamiento seguro en Object Storage (OVH)","Integración con rclone para sincronización","Validación periódica de restauración para garantizar integridad"], tags: ["Kubernetes","Helm","DevOps","GitLab CI/CD","Backup & Recovery"], category: "DevOps", url: "#", accent: "#a855f7" },
+  { id: 5, title: "Infraestructura multi-cliente con Helm y CI/CD", date: "sept. 2025 — nov. 2025", company: "", desc: "Arquitectura y despliegue de infraestructura multi-tenant basada en Kubernetes y Helm.", bullets: ["Helm charts versionados para múltiples clientes","Parametrización avanzada con values.yaml por entorno","Automatización de despliegues desde GitLab CI/CD","Gestión de runners dedicados"], tags: ["Kubernetes","Helm","CI/CD","GitLab","Infrastructure as Code"], category: "DevOps", url: "#", accent: "#06b6d4" },
+  { id: 6, title: "Diseño y segmentación de red empresarial con VLANs y WireGuard", date: "abr. 2024 — may. 2024", company: "", desc: "Diseño de topología de red corporativa con TP-Link Omada Controller. Segmentación mediante VLANs y VPN dedicada con WireGuard para acceso remoto seguro.", bullets: ["Segmentación LAN principal + red VPN dedicada","Reglas ACL para control de tráfico LAN ↔ VPN","Configuración de múltiples SSIDs por departamento","Gestión centralizada de switches y access points"], tags: ["Networking","VLAN","WireGuard","Network Security","TP-Link Omada"], category: "Redes", url: "#", accent: "#f43f5e" },
+];
+
+const SERVICES = [
+  { icon: "⬡", title: "Kubernetes & Orquestación", desc: "Diseño y gestión de clusters Kubernetes en producción. Helm charts, namespaces, RBAC y escalado automático." },
+  { icon: "⬡", title: "CI/CD & Automatización", desc: "Pipelines de integración y entrega continua. GitHub Actions, GitLab CI, ArgoCD. Zero-downtime deployments." },
+  { icon: "⬡", title: "Cloud Infrastructure", desc: "Infraestructura como código con Terraform y Ansible. AWS, GCP y Azure. Arquitecturas resilientes y escalables." },
+  { icon: "⬡", title: "Desarrollo Web", desc: "Webs corporativas, landing pages y aplicaciones con React, Next.js y TypeScript. Desde el diseño hasta el despliegue." },
+  { icon: "⬡", title: "IA Aplicada con Claude", desc: "Integración de LLMs en flujos reales usando la API de Anthropic, MCP y Claude Code. Automatización inteligente." },
+  { icon: "⬡", title: "Redes & Seguridad", desc: "Networking empresarial, VLANs, routing, firewalls y wireless. Certificado CCNA y TP-Link TPNA." },
+  { icon: "⬡", title: "Consultoría DevOps", desc: "Auditoría de infraestructura, migración a containers, cultura DevOps. De monolito a microservicios." },
+];
+
+const TIMELINE = [
+  { year: "Actualidad", role: "DevOps Engineer", company: "Onna Digital", desc: "Infraestructura cloud, Kubernetes, Helm y CI/CD en producción. Automatización con IA aplicada usando Claude y herramientas MCP.", icon: "💼" },
+  { year: "Formación", role: "Técnico en Sistemas", company: "CIPFP Cheste", desc: "Formación técnica en sistemas y redes. Base sólida para especializarse en infraestructura cloud y DevOps.", icon: "🎓" },
+];
+
+const BLOG_POSTS = [
+  { title: "Cómo montar un cluster Kubernetes con Helm desde cero", date: "Próximamente", read: "—", tags: ["k8s","devops"], url: "#" },
+  { title: "Claude Code y MCP: automatizando infraestructura con IA", date: "Próximamente", read: "—", tags: ["ia","mcp"], url: "#" },
+  { title: "CI/CD sin dolor: pipeline completo con GitHub Actions", date: "Próximamente", read: "—", tags: ["ci/cd","github"], url: "#" },
+];
+
+const MARQUEE_ITEMS = ["KUBERNETES","HELM","CI/CD","DOCKER","DEVOPS","CLOUD","TERRAFORM","ANSIBLE","GITHUB ACTIONS","ANTHROPIC","CLAUDE","MCP","CCNA","K8S","ARGOCD","AWS","GCP","LINUX","01001011","01111000","KUBERNETES","HELM","CI/CD","DOCKER","DEVOPS","CLOUD","TERRAFORM","ANSIBLE","GITHUB ACTIONS","ANTHROPIC","CLAUDE","MCP"];
+
+const CERTIFICATIONS = [
+  { title: "Claude Code in Action", issuer: "Anthropic", date: "mar. 2026", tags: ["Claude Code","AI Automation"], color: "#f59e0b" },
+  { title: "Model Context Protocol: Advanced Topics", issuer: "Anthropic", date: "mar. 2026", tags: ["MCP","API Integration","LLMs"], color: "#f59e0b" },
+  { title: "Introduction to Model Context Protocol", issuer: "Anthropic", date: "mar. 2026", tags: ["MCP","Software Dev"], color: "#f59e0b" },
+  { title: "Claude with the Anthropic API", issuer: "Anthropic", date: "mar. 2026", tags: ["Anthropic API","Claude"], color: "#f59e0b" },
+  { title: "AI Fluency: Framework & Foundations", issuer: "Anthropic", date: "mar. 2026", tags: ["IA","LLMs","Prompt Engineering"], color: "#f59e0b" },
+  { title: "Claude 101", issuer: "Anthropic", date: "mar. 2026", tags: ["IA","Generative AI"], color: "#f59e0b" },
+  { title: "Claude with Google Vertex AI", issuer: "Anthropic", date: "mar. 2026", tags: ["Vertex AI","GCP","Claude"], color: "#f59e0b" },
+  { title: "Claude with Amazon Bedrock", issuer: "Anthropic", date: "mar. 2026", tags: ["AWS","Bedrock","Claude"], color: "#f59e0b" },
+  { title: "TP-Link Network Associate (TPNA) – Enterprise Wireless", issuer: "TP-Link", date: "oct. 2023", tags: ["Wireless","WLAN","Network Design"], color: "#10b981" },
+  { title: "CCNA v7: Redes Empresariales, Seguridad y Automatización", issuer: "Cisco", date: "may. 2023", tags: ["OSPF","ACL","Network Security"], color: "#6366f1" },
+  { title: "CCNA v7: Switching, Routing and Wireless Essentials", issuer: "Cisco", date: "mar. 2023", tags: ["VLAN","STP","Routing"], color: "#6366f1" },
+  { title: "CCNA v7: Introducción a Redes", issuer: "Cisco", date: "dic. 2022", tags: ["Networking","IPv4","IPv6"], color: "#6366f1" },
+];
+
+const TECH_STACK = [
+  { name: "React / Next.js", color: "#61DAFB", level: 80 },
+  { name: "TypeScript", color: "#3178C6", level: 78 },
+  { name: "Node.js", color: "#339933", level: 75 },
+  { name: "Kubernetes", color: "#326CE5", level: 90 },
+  { name: "Helm", color: "#0F1689", level: 85 },
+  { name: "Docker", color: "#2496ED", level: 92 },
+  { name: "GitLab CI/CD", color: "#FC6D26", level: 88 },
+  { name: "Terraform", color: "#7B42BC", level: 75 },
+  { name: "Linux Server", color: "#FCC624", level: 88 },
+  { name: "Prometheus", color: "#E6522C", level: 78 },
+  { name: "Claude / MCP", color: "#f59e0b", level: 85 },
+  { name: "n8n", color: "#ea4b71", level: 80 },
+  { name: "WireGuard", color: "#88171a", level: 75 },
+  { name: "NGINX", color: "#009639", level: 82 },
+  { name: "OVH Cloud", color: "#123F6D", level: 78 },
+];
+
+function useIntersection(ref, options = {}) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } }, { threshold: 0.1, ...options });
+    if (ref.current) obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+  return visible;
+}
+
+function useCounter(target, visible, duration = 1800) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if (!visible) return;
+    let start = null;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const prog = Math.min((ts - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - prog, 3);
+      setVal(Math.floor(ease * target));
+      if (prog < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [visible, target]);
+  return val;
+}
+
+// --- Components ---
+function Marquee() {
+  return (
+    <div className="marquee-wrapper" style={{ padding: "10px 0", background: "rgba(255,255,255,0.02)" }}>
+      <div className="marquee-track">
+        {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, i) => (
+          <span key={i} style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: i % 5 === 0 ? "var(--accent)" : "var(--muted)", letterSpacing: "0.12em", padding: "0 20px" }}>
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Nav({ tweakMode, onToggleTweak, dark, onToggleDark }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const h = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", h);
+    return () => window.removeEventListener("scroll", h);
+  }, []);
+  const links = ["sobre-mi","proyectos","certificaciones","trayectoria","blog","contacto"];
+  const labels = ["Sobre mí","Proyectos","Certificaciones","Trayectoria","Blog","Contacto"];
+  return (
+    <>
+    <nav style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 1000, transition: "all 0.3s", background: scrolled || menuOpen ? "rgba(9,9,8,0.96)" : "transparent", backdropFilter: scrolled || menuOpen ? "blur(20px)" : "none", borderBottom: scrolled ? "1px solid var(--border)" : "1px solid transparent" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px", display: "flex", alignItems: "center", justifyContent: "space-between", height: 60 }}>
+        <a href="#" style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: "var(--text)", textDecoration: "none", display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ color: "var(--accent)", fontWeight: 700 }}>AM</span>
+          <span style={{ color: "var(--muted)" }}>/</span>
+          <span>alex-morales</span>
+        </a>
+        {/* Desktop nav */}
+        <div style={{ display: "flex", alignItems: "center", gap: 4 }} className="nav-links">
+          {links.map((l, i) => (
+            <a key={l} href={`#${l}`} style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)", textDecoration: "none", padding: "6px 10px", borderRadius: 4, transition: "color 0.15s", letterSpacing: "0.05em" }}
+              onMouseEnter={e => e.target.style.color = "var(--text)"}
+              onMouseLeave={e => e.target.style.color = "var(--muted)"}
+            >{labels[i]}</a>
+          ))}
+          <button onClick={onToggleDark} title={dark ? "Modo claro" : "Modo oscuro"} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 5, width: 32, height: 32, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, marginLeft: 4, color: "var(--muted)", transition: "border-color 0.15s", flexShrink: 0 }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = "rgba(128,128,128,0.4)"}
+            onMouseLeave={e => e.currentTarget.style.borderColor = "var(--border)"}
+          >{dark ? "☀️" : "🌙"}</button>
+          <a href="mailto:alex97mm@hotmail.es" style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#000", background: "var(--accent)", padding: "7px 14px", borderRadius: 5, textDecoration: "none", fontWeight: 600, marginLeft: 8, letterSpacing: "0.05em" }}>
+            Contactar
+          </a>
+        </div>
+        {/* Mobile controls */}
+        <div style={{ display: "none", alignItems: "center", gap: 8 }} className="nav-mobile-cta">
+          <button onClick={onToggleDark} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 5, width: 32, height: 32, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15 }}>{dark ? "☀️" : "🌙"}</button>
+          <button onClick={() => setMenuOpen(o => !o)} style={{ background: "transparent", border: "1px solid var(--border)", borderRadius: 5, width: 32, height: 32, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
+            {menuOpen
+              ? <span style={{ color: "var(--text)", fontSize: 16 }}>✕</span>
+              : <>{[0,1,2].map(i => <span key={i} style={{ width: 16, height: 1.5, background: "var(--text)", borderRadius: 1, display: "block" }} />)}</>}
+          </button>
+        </div>
+      </div>
+      {/* Mobile dropdown */}
+      {menuOpen && (
+        <div style={{ borderTop: "1px solid var(--border)", padding: "16px 24px 24px", display: "flex", flexDirection: "column", gap: 0 }}>
+          {links.map((l, i) => (
+            <a key={l} href={`#${l}`} onClick={() => setMenuOpen(false)}
+              style={{ fontFamily: "var(--font-mono)", fontSize: 14, color: "var(--muted)", textDecoration: "none", padding: "12px 0", borderBottom: "1px solid var(--border)" }}>
+              {labels[i]}
+            </a>
+          ))}
+          <a href="mailto:alex97mm@hotmail.es" onClick={() => setMenuOpen(false)}
+            style={{ marginTop: 16, background: "var(--accent)", color: "#000", padding: "12px", borderRadius: 7, textAlign: "center", fontWeight: 700, textDecoration: "none", fontFamily: "var(--font-mono)", fontSize: 13 }}>
+            Contactar →
+          </a>
+        </div>
+      )}
+    </nav>
+    </>
+  );
+}
+
+function Terminal({ typed, showCursor }) {
+  return (
+    <div style={{ background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: 10, overflow: "hidden", maxWidth: 420, width: "100%" }}>
+      <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 6 }}>
+        {["#ff5f57","#febc2e","#28c840"].map(c => <div key={c} style={{ width: 12, height: 12, borderRadius: "50%", background: c }} />)}
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)", marginLeft: 6 }}>alex@devops: ~</span>
+      </div>
+      <div style={{ padding: "18px 20px", minHeight: 120, fontFamily: "var(--font-mono)", fontSize: 13, lineHeight: 1.7 }}>
+        <div style={{ color: "var(--muted)" }}>
+          <span style={{ color: "var(--accent)" }}>❯ </span>
+          <span style={{ color: "#6ee7b7" }}>whoami</span>
+        </div>
+        <div style={{ color: "var(--text)", marginTop: 4 }}>alexmorales</div>
+        <div style={{ color: "var(--muted)", marginTop: 8 }}>
+          <span style={{ color: "var(--accent)" }}>❯ </span>
+          <span style={{ color: "#6ee7b7" }}>cat skills.txt</span>
+        </div>
+        <div style={{ color: "var(--text)", marginTop: 4 }}>
+          {typed}<span className="cursor" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatBadge({ label, value, sub }) {
+  return (
+    <div style={{ borderRight: "1px solid var(--border)", paddingRight: 24, paddingLeft: 8 }}>
+      <div style={{ fontFamily: "var(--font-mono)", fontSize: 22, fontWeight: 700, color: "var(--text)" }}>{value}</div>
+      <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{label}</div>
+      {sub && <div style={{ fontSize: 11, color: "var(--accent)", fontFamily: "var(--font-mono)", marginTop: 1 }}>{sub}</div>}
+    </div>
+  );
+}
+
+function Hero({ tweaks }) {
+  const [typed, setTyped] = useState("");
+  const fullText = "K8S · Helm · Docker · CI/CD · Terraform · Claude · MCP";
+  useEffect(() => {
+    if (!tweaks.showTypingEffect) { setTyped(fullText); return; }
+    let i = 0;
+    const t = setInterval(() => {
+      setTyped(fullText.slice(0, i));
+      i++;
+      if (i > fullText.length) clearInterval(t);
+    }, 45);
+    return () => clearInterval(t);
+  }, [tweaks.showTypingEffect]);
+
+  return (
+    <section id="sobre-mi" style={{ minHeight: "100vh", display: "flex", flexDirection: "column", justifyContent: "center", padding: "100px 24px 60px", maxWidth: 1200, margin: "0 auto", position: "relative" }}>
+      {/* Grid line decoration */}
+      <div style={{ position: "absolute", top: 80, right: 40, width: 200, height: 200, opacity: 0.04, backgroundImage: "linear-gradient(var(--text) 1px, transparent 1px), linear-gradient(90deg, var(--text) 1px, transparent 1px)", backgroundSize: "20px 20px", borderRadius: 4, pointerEvents: "none" }} />
+
+      <div className="hero-grid" style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: 60, alignItems: "center" }}>
+        <div>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28, flexWrap: "wrap" }}>
+            <div className="section-label"><span>DevOps Engineer · Benaguasil, Valencia</span></div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, background: "rgba(16,185,129,0.12)", border: "1px solid rgba(16,185,129,0.3)", borderRadius: 20, padding: "4px 12px" }}>
+              <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#10b981", boxShadow: "0 0 6px #10b981", animation: "pulse 2s ease-in-out infinite" }} />
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#10b981", letterSpacing: "0.06em" }}>Disponible</span>
+            </div>
+          </div>
+
+          <h1 style={{ fontSize: "clamp(42px, 6vw, 80px)", fontWeight: 700, lineHeight: 1.05, letterSpacing: "-0.03em", marginBottom: 24, textWrap: "balance" }}>
+            Alex<br/>
+            <span style={{ color: "var(--accent)" }}>Morales</span>
+          </h1>
+
+          <p style={{ fontSize: 18, color: "var(--muted)", lineHeight: 1.6, maxWidth: 520, marginBottom: 40 }}>
+            Tu infraestructura en producción y tu web. DevOps Engineer que también construye productos digitales: Kubernetes, CI/CD, Cloud y desarrollo web.
+          </p>
+
+          <div style={{ display: "flex", gap: 0, marginBottom: 48 }} className="stat-badges">
+            <StatBadge value="K8S" label="Kubernetes en prod" />
+            <StatBadge value="CCNA" label="Certificado Cisco" sub="3 niveles" />
+            <StatBadge value="12+" label="certs Anthropic" sub="mar. 2026" />
+          </div>
+
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }} className="hero-ctas">
+            <a href="#proyectos" style={{ background: "var(--accent)", color: "#000", padding: "13px 28px", borderRadius: 7, fontWeight: 600, textDecoration: "none", fontSize: 14, transition: "opacity 0.15s", display: "inline-block" }}
+              onMouseEnter={e => e.target.style.opacity = "0.85"} onMouseLeave={e => e.target.style.opacity = "1"}>
+              Ver proyectos →
+            </a>
+            <a href="#contacto" style={{ background: "transparent", color: "var(--text)", padding: "13px 28px", borderRadius: 7, fontWeight: 500, textDecoration: "none", fontSize: 14, border: "1px solid var(--border)", transition: "border-color 0.15s", display: "inline-block" }}
+              onMouseEnter={e => e.target.style.borderColor = "rgba(255,255,255,0.3)"} onMouseLeave={e => e.target.style.borderColor = "var(--border)"}>
+              Hablemos
+            </a>
+          </div>
+        </div>
+        <div className="hero-right" style={{ display: "flex", flexDirection: "column", gap: 24, alignItems: "center" }}>
+          {/* Photo */}
+          <div style={{ position: "relative", flexShrink: 0 }} className="hero-photo">
+            <div style={{ width: 220, height: 280, borderRadius: 16, overflow: "hidden", border: "1px solid var(--border)", position: "relative" }}>
+              <img src="public/img/alex.jpg" alt="Alex Morales" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />
+              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to bottom, transparent 60%, var(--bg) 100%)" }} />
+            </div>
+            {/* Amber glow matching photo light */}
+            <div style={{ position: "absolute", inset: -1, borderRadius: 16, background: "transparent", boxShadow: "0 0 60px 10px oklch(0.76 0.16 52 / 0.15)", pointerEvents: "none" }} />
+          </div>
+          <div className="hero-terminal-wrap">
+            <Terminal typed={typed} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Services() {
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  return (
+    <section style={{ padding: "100px 24px", maxWidth: 1200, margin: "0 auto" }} ref={ref}>
+      <div className={`fade-in ${visible ? "visible" : ""}`}>
+        <div className="section-label" style={{ marginBottom: 20 }}>Lo que hago</div>
+        <h2 style={{ fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 12 }}>Servicios</h2>
+        <p style={{ color: "var(--muted)", fontSize: 16, maxWidth: 500, marginBottom: 56 }}>DevOps Engineer especializado en Kubernetes, CI/CD y automatización con IA. Infraestructura que funciona.</p>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 1, border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden" }}>
+        {SERVICES.map((s, i) => (
+          <div key={i} className={`fade-in ${visible ? "visible" : ""}`} style={{ padding: "28px 32px", background: "var(--bg2)", borderRight: "1px solid var(--border)", borderBottom: "1px solid var(--border)", transition: "background 0.2s, transform 0.2s", transitionDelay: `${i * 60}ms`, cursor: "default" }}
+            onMouseEnter={e => e.currentTarget.style.background = "var(--bg3)"}
+            onMouseLeave={e => e.currentTarget.style.background = "var(--bg2)"}>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: 18, color: "var(--accent)", marginBottom: 16 }}>{String(i + 1).padStart(2, "0")}</div>
+            <h3 style={{ fontSize: 17, fontWeight: 600, marginBottom: 10 }}>{s.title}</h3>
+            <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.6 }}>{s.desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function Projects({ tweaks }) {
+  const [filter, setFilter] = useState("Todos");
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  const cats = ["Todos", "DevOps", "IA", "Redes"];
+  const filtered = filter === "Todos" ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+
+  return (
+    <section id="proyectos" style={{ padding: "100px 24px", background: "var(--bg2)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }} ref={ref}>
+      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 48, flexWrap: "wrap", gap: 24 }}>
+          <div>
+            <div className="section-label" style={{ marginBottom: 16 }}>Trabajo real</div>
+            <h2 style={{ fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 700, letterSpacing: "-0.02em" }}>
+              Proyectos que<br/><span style={{ color: "var(--accent)" }}>ya funcionan.</span>
+            </h2>
+            <p style={{ color: "var(--muted)", fontSize: 14, marginTop: 12 }}>No mockups. No demos. Productos con usuarios reales y dinero real.</p>
+          </div>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {cats.map(c => (
+              <button key={c} className={`filter-btn ${filter === c ? "active" : ""}`} onClick={() => setFilter(c)}>{c}</button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 20 }}>
+          {filtered.map((p, i) => (
+            <div key={p.id} className={`card-hover fade-in ${visible ? "visible" : ""}`}
+              style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", transitionDelay: `${i * 80}ms`, display: "flex", flexDirection: "column" }}>
+              {/* Project color strip */}
+              <div style={{ height: 3, background: p.accent }} />
+              <div style={{ padding: "24px 28px", flex: 1, display: "flex", flexDirection: "column" }}>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+                  {p.date && <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)" }}>{p.date}</span>}
+                  {p.company && <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: p.accent }}>{p.company}</span>}
+                </div>
+                <h3 style={{ fontSize: 16, fontWeight: 700, marginBottom: 10, lineHeight: 1.4 }}>{p.title}</h3>
+                <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.6, marginBottom: 12 }}>{p.desc}</p>
+                {p.bullets && (
+                  <ul style={{ paddingLeft: 0, listStyle: "none", marginBottom: 16, flex: 1 }}>
+                    {p.bullets.slice(0, 3).map((b, bi) => (
+                      <li key={bi} style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.6, paddingLeft: 12, position: "relative", marginBottom: 3 }}>
+                        <span style={{ position: "absolute", left: 0, color: p.accent }}>·</span>{b}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {p.tags.map(t => <span key={t} className="tag">{t}</span>)}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TechStack() {
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  return (
+    <section style={{ padding: "80px 24px", background: "var(--bg2)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }} ref={ref}>
+      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ marginBottom: 40 }}>
+          <div className="section-label" style={{ marginBottom: 16 }}>Stack</div>
+          <h2 style={{ fontSize: "clamp(24px, 3vw, 38px)", fontWeight: 700, letterSpacing: "-0.02em" }}>Tecnologías</h2>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
+          {TECH_STACK.map((t, i) => (
+            <div key={i} className={`fade-in ${visible ? "visible" : ""}`}
+              style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: 10, padding: "16px 18px", transitionDelay: `${i * 40}ms`, transition: "transform 0.2s, border-color 0.2s", cursor: "default" }}
+              onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.borderColor = t.color + "60"; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.borderColor = ""; }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+                <span style={{ fontSize: 13, fontWeight: 600 }}>{t.name}</span>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: t.color }}>{t.level}%</span>
+              </div>
+              <div style={{ height: 3, background: "var(--border)", borderRadius: 2, overflow: "hidden" }}>
+                <div style={{ height: "100%", width: visible ? `${t.level}%` : "0%", background: t.color, borderRadius: 2, transition: `width 1s ease ${i * 40}ms` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Certifications() {
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  const groups = [
+    { name: "Anthropic", color: "#f59e0b", certs: CERTIFICATIONS.filter(c => c.issuer === "Anthropic") },
+    { name: "Cisco", color: "#6366f1", certs: CERTIFICATIONS.filter(c => c.issuer === "Cisco") },
+    { name: "TP-Link", color: "#10b981", certs: CERTIFICATIONS.filter(c => c.issuer === "TP-Link") },
+  ];
+  return (
+    <section id="certificaciones" style={{ padding: "100px 24px" }} ref={ref}>
+      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ marginBottom: 56 }}>
+          <div className="section-label" style={{ marginBottom: 16 }}>Certificaciones</div>
+          <h2 style={{ fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 700, letterSpacing: "-0.02em", maxWidth: 640 }}>
+            Formación que<br/><span style={{ color: "var(--accent)" }}>respalda el trabajo.</span>
+          </h2>
+          <p style={{ color: "var(--muted)", fontSize: 15, marginTop: 16, maxWidth: 560, lineHeight: 1.7 }}>
+            {CERTIFICATIONS.length} licencias y certificaciones activas. Desde redes Cisco hasta IA avanzada con Anthropic.
+          </p>
+        </div>
+        {/* Stats strip */}
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0, border: "1px solid var(--border)", borderRadius: 12, overflow: "hidden", marginBottom: 56, background: "var(--bg2)" }}>
+          {[{n:"12",l:"Certs Anthropic",sub:"mar. 2026"},{n:"3",l:"Certs Cisco CCNA",sub:"2022–2023"},{n:"1",l:"TP-Link TPNA",sub:"oct. 2023"}].map((s, i) => (
+            <div key={i} style={{ padding: "32px 28px", borderRight: i < 2 ? "1px solid var(--border)" : "none", textAlign: "center" }}>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: "clamp(32px, 4vw, 48px)", fontWeight: 700, letterSpacing: "-0.02em" }}>{s.n}</div>
+              <div style={{ fontSize: 13, color: "var(--muted)", marginTop: 6, fontFamily: "var(--font-mono)" }}>{s.l}</div>
+              <div style={{ fontSize: 11, color: "var(--accent)", marginTop: 4, fontFamily: "var(--font-mono)" }}>{s.sub}</div>
+            </div>
+          ))}
+        </div>
+        {/* Cert groups */}
+        {groups.map((g, gi) => (
+          <div key={gi} className={`fade-in ${visible ? "visible" : ""}`} style={{ marginBottom: 40, transitionDelay: `${gi * 100}ms` }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+              <div style={{ width: 10, height: 10, borderRadius: "50%", background: g.color }} />
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: g.color, letterSpacing: "0.08em", fontWeight: 600 }}>{g.name}</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)" }}>— {g.certs.length} certificaciones</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
+              {g.certs.map((c, i) => (
+                <div key={i} className="card-hover" style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 10, padding: "18px 20px", position: "relative", overflow: "hidden" }}>
+                  <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: g.color }} />
+                  <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8, lineHeight: 1.4 }}>{c.title}</div>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)", marginBottom: 10 }}>{c.date}</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                    {c.tags.map(t => <span key={t} className="tag">{t}</span>)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+function Timeline() {
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  return (
+    <section id="trayectoria" style={{ padding: "100px 24px", background: "var(--bg2)", borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)" }} ref={ref}>
+      <div style={{ maxWidth: 800, margin: "0 auto" }}>
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ marginBottom: 56 }}>
+          <div className="section-label" style={{ marginBottom: 16 }}>Trayectoria</div>
+          <h2 style={{ fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 700, letterSpacing: "-0.02em" }}>De dónde vengo</h2>
+          <p style={{ color: "var(--muted)", fontSize: 15, marginTop: 12 }}>Un camino poco convencional que me dio perspectiva que pocos devs tienen.</p>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: 0, position: "relative" }}>
+          <div style={{ position: "absolute", left: 4, top: 10, bottom: 10, width: 1, background: "var(--border)" }} />
+          {TIMELINE.map((t, i) => (
+            <div key={i} className={`tl-item fade-in ${visible ? "visible" : ""}`}
+              style={{ display: "flex", gap: 28, paddingBottom: i < TIMELINE.length - 1 ? 48 : 0, transitionDelay: `${i * 100}ms`, position: "relative" }}>
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 4 }}>
+                <div className="tl-dot" style={{ zIndex: 1 }} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--accent)", letterSpacing: "0.08em", marginBottom: 8 }}>{t.year}</div>
+                <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>{t.icon} {t.role}</h3>
+                <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 12, fontFamily: "var(--font-mono)" }}>{t.company}</div>
+                <p style={{ fontSize: 14, color: "var(--muted)", lineHeight: 1.7 }}>{t.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Blog() {
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  return (
+    <section id="blog" style={{ padding: "100px 24px" }} ref={ref}>
+      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 48, flexWrap: "wrap", gap: 16 }}>
+          <div>
+            <div className="section-label" style={{ marginBottom: 16 }}>Del blog</div>
+            <h2 style={{ fontSize: "clamp(28px, 4vw, 48px)", fontWeight: 700, letterSpacing: "-0.02em" }}>Próximamente.</h2>
+          </div>
+          <a href="#" style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--accent)", textDecoration: "none", letterSpacing: "0.05em" }}>Ver todos →</a>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(340px, 1fr))", gap: 20 }}>
+          {BLOG_POSTS.map((p, i) => (
+            <a key={i} href={p.url} target="_blank" rel="noopener noreferrer"
+              className={`card-hover fade-in ${visible ? "visible" : ""}`}
+              style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: 12, padding: "28px 32px", display: "block", textDecoration: "none", transitionDelay: `${i * 80}ms` }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+                {p.tags.map(t => <span key={t} className="tag accent">{t}</span>)}
+              </div>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: "var(--text)", lineHeight: 1.4, marginBottom: 16 }}>{p.title}</h3>
+              <div style={{ display: "flex", gap: 16, fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--muted)" }}>
+                <span>{p.date}</span>
+                <span>·</span>
+                <span>{p.read} lectura</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const ref = useRef();
+  const visible = useIntersection(ref);
+  const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({ name: "", email: "", msg: "" });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email || !form.msg) return;
+    setSent(true);
+  };
+
+  return (
+    <section id="contacto" style={{ padding: "100px 24px", background: "var(--bg2)", borderTop: "1px solid var(--border)" }} ref={ref}>
+      <div style={{ maxWidth: 760, margin: "0 auto" }}>
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ textAlign: "center", marginBottom: 56 }}>
+          <div className="section-label" style={{ marginBottom: 16, justifyContent: "center" }}>Hablemos</div>
+          <h2 style={{ fontSize: "clamp(32px, 5vw, 56px)", fontWeight: 700, letterSpacing: "-0.02em", marginBottom: 16 }}>
+            ¿Tienes un<br/><span style={{ color: "var(--accent)" }}>proyecto?</span>
+          </h2>
+          <p style={{ color: "var(--muted)", fontSize: 16 }}>Cuéntame qué necesitas. Respondo en menos de 24h.</p>
+        </div>
+
+        <div className={`fade-in ${visible ? "visible" : ""}`} style={{ display: "flex", gap: 32, justifyContent: "center", marginBottom: 48, flexWrap: "wrap" }}>
+          {[
+            { label: "Email", val: "alex97mm@hotmail.es", href: "mailto:alex97mm@hotmail.es" },
+            { label: "LinkedIn", val: "linkedin.com/in/alex-morales-monrabal", href: "https://www.linkedin.com/in/alex-morales-monrabal-29321035b/" },
+          ].map(l => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{ textAlign: "center", textDecoration: "none" }}>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--muted)", letterSpacing: "0.1em", marginBottom: 4, textTransform: "uppercase" }}>{l.label}</div>
+              <div style={{ fontSize: 13, color: "var(--text)", fontFamily: "var(--font-mono)" }}
+                onMouseEnter={e => e.target.style.color = "var(--accent)"}
+                onMouseLeave={e => e.target.style.color = "var(--text)"}>{l.val}</div>
+            </a>
+          ))}
+        </div>
+
+        <div className={`fade-in ${visible ? "visible" : ""}`}>
+          {!sent ? (
+            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+                <input className="form-input" placeholder="Nombre" value={form.name} onChange={e => setForm(f => ({...f, name: e.target.value}))} />
+                <input className="form-input" placeholder="Email" type="email" value={form.email} onChange={e => setForm(f => ({...f, email: e.target.value}))} />
+              </div>
+              <textarea className="form-input" placeholder="Cuéntame tu proyecto..." rows={5} value={form.msg} onChange={e => setForm(f => ({...f, msg: e.target.value}))} />
+              <button type="submit" style={{ background: "var(--accent)", color: "#000", border: "none", borderRadius: 7, padding: "14px 32px", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "var(--font-sans)", alignSelf: "flex-start", transition: "opacity 0.15s" }}
+                onMouseEnter={e => e.target.style.opacity = "0.85"} onMouseLeave={e => e.target.style.opacity = "1"}>
+                Enviar mensaje →
+              </button>
+            </form>
+          ) : (
+            <div style={{ textAlign: "center", padding: "48px", background: "var(--bg3)", borderRadius: 12, border: "1px solid var(--border)" }}>
+              <div style={{ fontSize: 32, marginBottom: 16 }}>✓</div>
+              <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Mensaje enviado</div>
+              <div style={{ color: "var(--muted)", fontSize: 14, fontFamily: "var(--font-mono)" }}>Respondo en menos de 24 horas.</div>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer style={{ borderTop: "1px solid var(--border)", padding: "40px 24px" }}>
+      <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 }}>
+        <div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, marginBottom: 4 }}>
+            <span style={{ color: "var(--accent)", fontWeight: 700 }}>AM</span> Alex Morales
+          </div>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>Portfolio · España © 2026</div>
+        </div>
+        <div style={{ display: "flex", gap: 20 }}>
+          {[
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/alex-morales-monrabal-29321035b/" },
+            { label: "Email", href: "mailto:alex97mm@hotmail.es" },
+          ].map(l => (
+            <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted)", textDecoration: "none", transition: "color 0.15s" }}
+              onMouseEnter={e => e.target.style.color = "var(--text)"} onMouseLeave={e => e.target.style.color = "var(--muted)"}>
+              {l.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function TweaksPanel({ tweaks, setTweaks, open }) {
+  const toggle = (key) => setTweaks(t => ({ ...t, [key]: !t[key] }));
+  const set = (key, val) => setTweaks(t => ({ ...t, [key]: val }));
+
+  return (
+    <div id="tweaks-panel" className={open ? "open" : ""}>
+      <div style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--text)", fontWeight: 600, marginBottom: 14, display: "flex", alignItems: "center", gap: 6 }}>
+        <span style={{ color: "var(--accent)" }}>⬡</span> Tweaks
+      </div>
+      <label>Color de acento</label>
+      <select className="tweak-select" value={tweaks.accentColor} onChange={e => {
+        const v = e.target.value;
+        set("accentColor", v);
+        const map = { amber: "oklch(0.76 0.16 52)", green: "oklch(0.76 0.16 165)", blue: "oklch(0.76 0.16 250)", purple: "oklch(0.76 0.16 295)", red: "oklch(0.66 0.20 22)" };
+        document.documentElement.style.setProperty("--accent", map[v]);
+        window.parent.postMessage({ type: "__edit_mode_set_keys", edits: { accentColor: v } }, "*");
+      }}>
+        <option value="amber">Ámbar (original)</option>
+        <option value="green">Verde terminal</option>
+        <option value="blue">Azul eléctrico</option>
+        <option value="purple">Púrpura</option>
+        <option value="red">Rojo</option>
+      </select>
+
+      <label>Efecto de tipado</label>
+      <div className="tweak-row">
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted)" }}>{tweaks.showTypingEffect ? "Activado" : "Desactivado"}</span>
+        <div className={`tweak-toggle ${tweaks.showTypingEffect ? "on" : ""}`} onClick={() => toggle("showTypingEffect")} />
+      </div>
+
+      <label>Proyectos compactos</label>
+      <div className="tweak-row">
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--muted)" }}>{tweaks.compactProjects ? "Activado" : "Desactivado"}</span>
+        <div className={`tweak-toggle ${tweaks.compactProjects ? "on" : ""}`} onClick={() => toggle("compactProjects")} />
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [tweaks, setTweaks] = useState(TWEAK_DEFAULTS);
+  const [tweakOpen, setTweakOpen] = useState(false);
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem("am-theme");
+    const isDark = saved ? saved === "dark" : true;
+    if (!isDark) document.documentElement.classList.add("light");
+    return isDark;
+  });
+
+  useEffect(() => {
+    window.addEventListener("message", (e) => {
+      if (e.data?.type === "__activate_edit_mode") setTweakOpen(true);
+      if (e.data?.type === "__deactivate_edit_mode") setTweakOpen(false);
+    });
+    window.parent.postMessage({ type: "__edit_mode_available" }, "*");
+  }, []);
+
+  return (
+    <>
+      <Nav tweakMode={tweakOpen} onToggleTweak={() => setTweakOpen(o => !o)} dark={dark} onToggleDark={() => {
+        const next = !dark;
+        setDark(next);
+        document.documentElement.classList.toggle("light", !next);
+        localStorage.setItem("am-theme", next ? "dark" : "light");
+      }} />
+      <div style={{ height: 60 }} />
+      <Marquee />
+      <Hero tweaks={tweaks} />
+      <Services />
+      <TechStack />
+      <Projects tweaks={tweaks} />
+      <Certifications />
+      <Timeline />
+      <Blog />
+      <Contact />
+      <Footer />
+      <TweaksPanel tweaks={tweaks} setTweaks={setTweaks} open={tweakOpen} />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>

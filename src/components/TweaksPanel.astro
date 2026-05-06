@@ -1,0 +1,119 @@
+---
+// Tweaks panel — exposes accent color, typing effect, dark/light through a
+// floating panel toggled by the host's edit-mode protocol.
+---
+
+<div id="tweaks-panel">
+  <div class="tw-head">
+    <span class="tw-icon">⬡</span> Tweaks
+  </div>
+
+  <label for="tw-accent">Color de acento</label>
+  <select id="tw-accent" class="tweak-select">
+    <option value="amber" selected>Ámbar (original)</option>
+    <option value="green">Verde terminal</option>
+    <option value="blue">Azul eléctrico</option>
+    <option value="purple">Púrpura</option>
+    <option value="red">Rojo</option>
+  </select>
+
+  <label>Efecto de tipado</label>
+  <div class="tweak-row">
+    <span class="tw-label" id="tw-typing-label">Activado</span>
+    <div class="tweak-toggle on" id="tw-typing"></div>
+  </div>
+
+  <label>Tema</label>
+  <div class="tweak-row">
+    <span class="tw-label" id="tw-theme-label">Oscuro</span>
+    <div class="tweak-toggle on" id="tw-theme"></div>
+  </div>
+</div>
+
+<style>
+  .tw-head {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tw-icon {
+    color: var(--accent);
+  }
+  .tw-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+
+<script>
+  // Edit-mode protocol
+  const panel = document.getElementById('tweaks-panel');
+  window.addEventListener('message', (e) => {
+    if (!panel) return;
+    if (e.data?.type === '__activate_edit_mode') panel.classList.add('open');
+    if (e.data?.type === '__deactivate_edit_mode') panel.classList.remove('open');
+  });
+  // Announce availability AFTER listener is attached
+  try {
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  } catch {}
+
+  // Accent color
+  const accentMap: Record<string, string> = {
+    amber: 'oklch(0.76 0.16 52)',
+    green: 'oklch(0.76 0.16 165)',
+    blue: 'oklch(0.76 0.16 250)',
+    purple: 'oklch(0.76 0.16 295)',
+    red: 'oklch(0.66 0.20 22)',
+  };
+  const accentSel = document.getElementById('tw-accent') as HTMLSelectElement | null;
+  accentSel?.addEventListener('change', () => {
+    const v = accentSel.value;
+    document.documentElement.style.setProperty('--accent', accentMap[v]);
+  });
+
+  // Typing toggle
+  const typingT = document.getElementById('tw-typing');
+  const typingL = document.getElementById('tw-typing-label');
+  typingT?.addEventListener('click', () => {
+    const on = typingT.classList.toggle('on');
+    if (typingL) typingL.textContent = on ? 'Activado' : 'Desactivado';
+    const target = document.getElementById('typed-text');
+    if (target) {
+      if (on) {
+        target.textContent = '';
+        let i = 0;
+        const full = 'K8S · Helm · Docker · CI/CD · Terraform · Claude · MCP';
+        const tick = () => {
+          target.textContent = full.slice(0, i);
+          i++;
+          if (i <= full.length) setTimeout(tick, 45);
+        };
+        tick();
+      } else {
+        target.textContent = 'K8S · Helm · Docker · CI/CD · Terraform · Claude · MCP';
+      }
+    }
+  });
+
+  // Theme toggle inside panel
+  const themeT = document.getElementById('tw-theme');
+  const themeL = document.getElementById('tw-theme-label');
+  const updateTheme = () => {
+    const isLight = document.documentElement.classList.contains('light');
+    themeT?.classList.toggle('on', !isLight);
+    if (themeL) themeL.textContent = isLight ? 'Claro' : 'Oscuro';
+  };
+  themeT?.addEventListener('click', () => {
+    const isLight = document.documentElement.classList.toggle('light');
+    localStorage.setItem('am-theme', isLight ? 'light' : 'dark');
+    updateTheme();
+  });
+  updateTheme();
+</script>

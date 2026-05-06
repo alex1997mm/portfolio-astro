@@ -1,0 +1,345 @@
+---
+import { site } from '../data/site';
+---
+
+<section id="sobre-mi" class="hero">
+  <div class="hero-grid-deco"></div>
+
+  <div class="hero-grid">
+    <div>
+      <div class="hero-meta">
+        <div class="section-label">
+          <span>{site.role} · {site.location}</span>
+        </div>
+        {site.available && (
+          <div class="status-pill">
+            <div class="status-dot"></div>
+            <span>Disponible</span>
+          </div>
+        )}
+      </div>
+
+      <h1 class="hero-title">
+        Alex<br />
+        <span class="hero-title-accent">Morales</span>
+      </h1>
+
+      <p class="hero-tagline">{site.tagline}</p>
+
+      <div class="stat-badges">
+        <div class="stat">
+          <div class="stat-value">K8S</div>
+          <div class="stat-label">Kubernetes en prod</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">CCNA</div>
+          <div class="stat-label">Certificado Cisco</div>
+          <div class="stat-sub">3 niveles</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value">12+</div>
+          <div class="stat-label">certs Anthropic</div>
+          <div class="stat-sub">mar. 2026</div>
+        </div>
+      </div>
+
+      <div class="hero-ctas">
+        <a href="#proyectos" class="btn-primary">Ver proyectos →</a>
+        <a href="#contacto" class="btn-secondary">Hablemos</a>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-photo-wrap">
+        <div class="hero-photo">
+          <img src="/img/alex.jpg" alt="Alex Morales" />
+          <div class="hero-photo-fade"></div>
+        </div>
+        <div class="hero-photo-glow"></div>
+      </div>
+
+      <div class="hero-terminal-wrap">
+        <div class="terminal">
+          <div class="terminal-bar">
+            <div class="dot dot-r"></div>
+            <div class="dot dot-y"></div>
+            <div class="dot dot-g"></div>
+            <span class="terminal-title">alex@devops: ~</span>
+          </div>
+          <div class="terminal-body">
+            <div class="terminal-line">
+              <span class="prompt">❯ </span>
+              <span class="cmd">whoami</span>
+            </div>
+            <div class="terminal-out">alexmorales</div>
+            <div class="terminal-line">
+              <span class="prompt">❯ </span>
+              <span class="cmd">cat skills.txt</span>
+            </div>
+            <div class="terminal-out">
+              <span id="typed-text"></span><span class="cursor"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 100px 24px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .hero-grid-deco {
+    position: absolute;
+    top: 80px;
+    right: 40px;
+    width: 200px;
+    height: 200px;
+    opacity: 0.04;
+    background-image:
+      linear-gradient(var(--text) 1px, transparent 1px),
+      linear-gradient(90deg, var(--text) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 6px #10b981;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .status-pill span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #10b981;
+    letter-spacing: 0.06em;
+  }
+  .hero-title {
+    font-size: clamp(42px, 6vw, 80px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    text-wrap: balance;
+  }
+  .hero-title-accent {
+    color: var(--accent);
+  }
+  .hero-tagline {
+    font-size: 18px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 520px;
+    margin-bottom: 40px;
+  }
+
+  .stat-badges {
+    display: flex;
+    gap: 0;
+    margin-bottom: 48px;
+  }
+  .stat {
+    border-right: 1px solid var(--border);
+    padding-right: 24px;
+    padding-left: 8px;
+  }
+  .stat:first-child {
+    padding-left: 0;
+  }
+  .stat:last-child {
+    border-right: none;
+  }
+  .stat-value {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .stat-sub {
+    font-size: 11px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    margin-top: 1px;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    padding: 13px 28px;
+    border-radius: 7px;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 14px;
+    transition: opacity 0.15s;
+    display: inline-block;
+  }
+  .btn-primary:hover {
+    opacity: 0.85;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    padding: 13px 28px;
+    border-radius: 7px;
+    font-weight: 500;
+    text-decoration: none;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    transition: border-color 0.15s;
+    display: inline-block;
+  }
+  .btn-secondary:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .hero-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+  }
+  .hero-photo-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .hero-photo {
+    width: 220px;
+    height: 280px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .hero-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .hero-photo-fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 60%, var(--bg) 100%);
+  }
+  .hero-photo-glow {
+    position: absolute;
+    inset: -1px;
+    border-radius: 16px;
+    box-shadow: 0 0 60px 10px oklch(0.76 0.16 52 / 0.15);
+    pointer-events: none;
+  }
+
+  /* Terminal */
+  .terminal {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    max-width: 420px;
+    width: 100%;
+  }
+  .terminal-bar {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .terminal-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  .terminal-body {
+    padding: 18px 20px;
+    min-height: 120px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .terminal-line {
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .terminal-line:first-child {
+    margin-top: 0;
+  }
+  .prompt {
+    color: var(--accent);
+  }
+  .cmd {
+    color: #6ee7b7;
+  }
+  .terminal-out {
+    color: var(--text);
+    margin-top: 4px;
+  }
+</style>
+
+<script>
+  const fullText = 'K8S · Helm · Docker · CI/CD · Terraform · Claude · MCP';
+  const target = document.getElementById('typed-text');
+  if (target) {
+    let i = 0;
+    const tick = () => {
+      target.textContent = fullText.slice(0, i);
+      i++;
+      if (i <= fullText.length) {
+        setTimeout(tick, 45);
+      }
+    };
+    tick();
+  }
+</script>

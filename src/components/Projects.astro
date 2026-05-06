@@ -1,0 +1,186 @@
+---
+import { projects, projectCategories } from '../data/projects';
+---
+
+<section id="proyectos" class="projects-section reveal">
+  <div class="container">
+    <div class="head">
+      <div class="head-left">
+        <div class="section-label">Trabajo real</div>
+        <h2>
+          Proyectos que<br />
+          <span class="accent">ya funcionan.</span>
+        </h2>
+        <p>No mockups. No demos. Productos con usuarios reales y dinero real.</p>
+      </div>
+
+      <div class="filters" id="project-filters">
+        {projectCategories.map((c) => (
+          <button class={`filter-btn ${c === 'Todos' ? 'active' : ''}`} data-cat={c}>{c}</button>
+        ))}
+      </div>
+    </div>
+
+    <div class="projects-grid" id="projects-grid">
+      {projects.map((p, i) => (
+        <article
+          class="card-hover project-card"
+          data-cat={p.category}
+          style={`transition-delay: ${i * 80}ms`}
+        >
+          <div class="project-strip" style={`background:${p.accent}`}></div>
+          <div class="project-body">
+            <div class="project-meta">
+              {p.date && <span class="project-date">{p.date}</span>}
+              {p.company && <span class="project-company" style={`color:${p.accent}`}>{p.company}</span>}
+            </div>
+            <h3>{p.title}</h3>
+            <p>{p.desc}</p>
+            {p.bullets.length > 0 && (
+              <ul>
+                {p.bullets.slice(0, 3).map((b) => (
+                  <li><span class="bullet" style={`color:${p.accent}`}>·</span>{b}</li>
+                ))}
+              </ul>
+            )}
+            <div class="tags">
+              {p.tags.map((t) => <span class="tag">{t}</span>)}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .projects-section {
+    padding: 100px 24px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .head-left h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 16px;
+  }
+  .head-left h2 .accent {
+    color: var(--accent);
+  }
+  .head-left p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .filters {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+  .project-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .project-card.hidden {
+    display: none;
+  }
+  .project-strip {
+    height: 3px;
+  }
+  .project-body {
+    padding: 24px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .project-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .project-date,
+  .project-company {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .project-date {
+    color: var(--muted);
+  }
+  .project-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .project-card p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .project-card ul {
+    padding-left: 0;
+    list-style: none;
+    margin-bottom: 16px;
+    flex: 1;
+  }
+  .project-card li {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    padding-left: 12px;
+    position: relative;
+    margin-bottom: 3px;
+  }
+  .project-card .bullet {
+    position: absolute;
+    left: 0;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#project-filters .filter-btn');
+  const cards = document.querySelectorAll<HTMLElement>('#projects-grid .project-card');
+  buttons.forEach((b) => {
+    b.addEventListener('click', () => {
+      const cat = b.dataset.cat;
+      buttons.forEach((x) => x.classList.toggle('active', x === b));
+      cards.forEach((c) => {
+        const show = cat === 'Todos' || c.dataset.cat === cat;
+        c.classList.toggle('hidden', !show);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,121 @@
+---
+import { techStack } from '../data/tech';
+---
+
+<section class="tech-section reveal">
+  <div class="container">
+    <div class="head">
+      <div class="section-label">Stack</div>
+      <h2>Tecnologías</h2>
+    </div>
+
+    <div class="tech-grid">
+      {techStack.map((t, i) => (
+        <div
+          class="tech-card"
+          style={`transition-delay: ${i * 40}ms; --tcolor: ${t.color}`}
+          data-level={t.level}
+        >
+          <div class="tech-row">
+            <span class="tech-name">{t.name}</span>
+            <span class="tech-level" style={`color:${t.color}`}>{t.level}%</span>
+          </div>
+          <div class="tech-bar">
+            <div class="tech-bar-fill" style={`background:${t.color}`}></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .tech-section {
+    padding: 80px 24px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .head {
+    margin-bottom: 40px;
+  }
+  .head h2 {
+    font-size: clamp(24px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 16px;
+  }
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .tech-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+  .tech-card:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--tcolor) 40%, transparent);
+  }
+  .tech-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .tech-name {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tech-level {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .tech-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .tech-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+  .tech-section.in-view .tech-bar-fill {
+    width: var(--w);
+  }
+</style>
+
+<script>
+  // Animate progress bars when section enters viewport
+  const section = document.querySelector('.tech-section');
+  if (section) {
+    const cards = section.querySelectorAll<HTMLElement>('.tech-card');
+    cards.forEach((c) => {
+      const lvl = c.dataset.level;
+      const fill = c.querySelector<HTMLElement>('.tech-bar-fill');
+      if (fill && lvl) fill.style.setProperty('--w', `${lvl}%`);
+    });
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          section.classList.add('in-view');
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.15 },
+    );
+    obs.observe(section);
+  }
+</script>

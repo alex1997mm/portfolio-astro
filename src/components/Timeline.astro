@@ -1,0 +1,109 @@
+---
+import { timeline } from '../data/timeline';
+---
+
+<section id="trayectoria" class="timeline-section reveal">
+  <div class="container">
+    <div class="head">
+      <div class="section-label">Trayectoria</div>
+      <h2>De dónde vengo</h2>
+      <p>Un camino poco convencional que me dio perspectiva que pocos devs tienen.</p>
+    </div>
+
+    <div class="tl">
+      <div class="tl-line"></div>
+      {timeline.map((t, i) => (
+        <div class="tl-item" style={`transition-delay:${i * 100}ms; padding-bottom:${i < timeline.length - 1 ? '48px' : '0'}`}>
+          <div class="tl-dot-wrap">
+            <div class="tl-dot"></div>
+          </div>
+          <div class="tl-content">
+            <div class="tl-year">{t.year}</div>
+            <h3>{t.icon} {t.role}</h3>
+            <div class="tl-company">{t.company}</div>
+            <p>{t.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline-section {
+    padding: 100px 24px;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .head {
+    margin-bottom: 56px;
+  }
+  .head h2 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 16px;
+  }
+  .head p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 12px;
+  }
+
+  .tl {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .tl-line {
+    position: absolute;
+    left: 4px;
+    top: 10px;
+    bottom: 10px;
+    width: 1px;
+    background: var(--border);
+  }
+  .tl-item {
+    display: flex;
+    gap: 28px;
+    position: relative;
+  }
+  .tl-dot-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+  }
+  .tl-content {
+    flex: 1;
+  }
+  .tl-year {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+  .tl-content h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .tl-company {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+  }
+  .tl-content p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+</style>
