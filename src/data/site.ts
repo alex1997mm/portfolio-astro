@@ -4,10 +4,10 @@ export const site = {
   handle: 'alex-morales',
   role: 'DevOps Engineer',
   location: 'Benaguasil, Valencia',
-  email: 'alex97mm@hotmail.es',
+  email: 'amoralesmonrabal@gmail.com',
   linkedin: 'https://www.linkedin.com/in/alex-morales-monrabal-29321035b/',
-  linkedinLabel: 'linkedin.com/in/alex-morales-monrabal',
-  tagline: 'Tu infraestructura en producción y tu web. DevOps Engineer que también construye productos digitales: Kubernetes, CI/CD, Cloud y desarrollo web.',
+  linkedinLabel: 'linkedin.com/in/alex-morales-monrabal-29321035b',
+  tagline: 'DevOps Engineer especializado en infraestructura (Kubernetes, Helm, CI/CD) y desarrollo web. Construyendo y desplegando productos digitales completos.',
   available: true,
 };
 

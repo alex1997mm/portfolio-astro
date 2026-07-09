@@ -74,7 +74,7 @@ import { site } from '../data/site';
             <div class="terminal-out">alexmorales</div>
             <div class="terminal-line">
               <span class="prompt">❯ </span>
-              <span class="cmd">cat skills.txt</span>
+              <span class="cmd">cat about.txt</span>
             </div>
             <div class="terminal-out">
               <span id="typed-text"></span><span class="cursor"></span>
@@ -329,7 +329,7 @@ import { site } from '../data/site';
 </style>
 
 <script>
-  const fullText = 'K8S · Helm · Docker · CI/CD · Terraform · Claude · MCP';
+  const fullText = 'DevOps · Idiomas: ES/VA nativo, EN técnico · Intereses: Gimnasio, Motociclismo, Senderismo';
   const target = document.getElementById('typed-text');
   if (target) {
     let i = 0;
@@ -337,9 +337,9 @@ import { site } from '../data/site';
       target.textContent = fullText.slice(0, i);
       i++;
       if (i <= fullText.length) {
-        setTimeout(tick, 45);
+        setTimeout(tick, 30);
       }
     };
-    tick();
+    setTimeout(tick, 500);
   }
 </script>

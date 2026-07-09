@@ -1,0 +1,6 @@
+{
+  "name": "Alex Morales Portfolio",
+  "description": "A portfolio website for Alex Morales built with Astro.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

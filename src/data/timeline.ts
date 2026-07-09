@@ -8,17 +8,38 @@ export interface TimelineItem {
 
 export const timeline: TimelineItem[] = [
   {
-    year: 'Actualidad',
+    year: 'Ene. 2026 – Actualidad',
     role: 'DevOps Engineer',
     company: 'Onna Digital',
-    desc: 'Infraestructura cloud, Kubernetes, Helm y CI/CD en producción. Automatización con IA aplicada usando Claude y herramientas MCP.',
+    desc: 'Despliegue de aplicaciones en Kubernetes con Helm. Arquitectura SaaS multi-tenant, CI/CD en GitLab, Prometheus e Ingress.',
     icon: '💼',
   },
   {
-    year: 'Formación',
-    role: 'Técnico en Sistemas',
+    year: 'Sept. 2021 – Dic. 2025',
+    role: 'Técnico Informático',
+    company: 'Exeinformática',
+    desc: 'Soporte y mantenimiento de sistemas informáticos, reparación de equipos y atención al cliente. Resolución de incidencias.',
+    icon: '🛠️',
+  },
+  {
+    year: '2022 – 2023',
+    role: 'Técnico Superior (ASIR) — 1.er curso',
     company: 'CIPFP Cheste',
-    desc: 'Formación técnica en sistemas y redes. Base sólida para especializarse en infraestructura cloud y DevOps.',
+    desc: 'Administración de Sistemas Informáticos en Red. Base técnica en servidores, bases de datos y redes empresariales.',
     icon: '🎓',
+  },
+  {
+    year: '2019 – 2021',
+    role: 'Técnico Medio (SMR)',
+    company: 'CIPFP Cheste',
+    desc: 'Sistemas Microinformáticos y Redes. Montaje de equipos, sistemas operativos y redes locales.',
+    icon: '🎓',
+  },
+  {
+    year: '2007 – 2018',
+    role: 'Grado Profesional de Música',
+    company: 'Conservatorio de la Unió Musical de Benaguasil',
+    desc: 'Formación musical avanzada que demuestra disciplina, capacidad de aprendizaje a largo plazo y memoria técnica.',
+    icon: '🎵',
   },
 ];
